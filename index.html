@@ -1590,10 +1590,10 @@ const boardView = (() => {
     freelancer: "Freelancer.com", jooble: "Jooble" };
   const NEAR_SHEFFIELD = /sheffield|rotherham|barnsley|doncaster|chesterfield|south yorkshire|leeds|wakefield/i;
   const CACHE = "jobapp-board";
-  let items = [], loadedAt = 0, loading = null, mode = "jobs", shown = {};
+  let items = [], loadedAt = 0, loading = null, mode = "fit", shown = {};
   const f = { q: "", where: "any", days: "any", visa: false, junior: false, source: "", work: "any", hours: "" };
   try { const c = JSON.parse(localStorage.getItem(CACHE) || "null"); if (c && Array.isArray(c.items)) { items = c.items; loadedAt = c.at || 0; } } catch (e) {}
-  try { Object.assign(f, JSON.parse(localStorage.getItem(CACHE + "-filters") || "{}")); mode = localStorage.getItem(CACHE + "-mode") || "jobs"; } catch (e) {}
+  try { Object.assign(f, JSON.parse(localStorage.getItem(CACHE + "-filters") || "{}")); mode = localStorage.getItem(CACHE + "-mode") || "fit"; if (!["fit", "jobs", "free"].includes(mode)) mode = "fit"; } catch (e) {}
   const saveFilters = () => { try { localStorage.setItem(CACHE + "-filters", JSON.stringify(f)); localStorage.setItem(CACHE + "-mode", mode); } catch (e) {} };
 
   /* --- Tab + view --- */
@@ -1601,9 +1601,12 @@ const boardView = (() => {
   css.textContent = `
 .tabs{grid-template-columns:repeat(5,minmax(0,1fr))!important}
 .tab{font-size:13px!important;padding:9px 2px!important}
-.bd-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px}
+.bd-seg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px}
 .bd-seg button{font:600 14px var(--f-body);border:0;border-radius:9px;padding:9px;background:transparent;color:var(--muted);cursor:pointer}
 .bd-seg button[aria-pressed="true"]{background:var(--accent-soft);color:var(--ink)}
+.bd-fit-h{font:700 15px var(--f-body);margin:6px 2px 0;display:flex;justify-content:space-between;align-items:baseline}
+.bd-fit-h span{font:500 12px var(--f-body);color:var(--muted)}
+.bd-why{font-size:12px;color:var(--muted)}
 .bd-filters{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .bd-filters input[type=search],.bd-filters select{font:inherit;font-size:14px;width:100%;min-width:0;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
 .bd-filters .full{grid-column:1/-1}
@@ -1633,7 +1636,7 @@ const boardView = (() => {
   view.innerHTML = `
     <div class="alertbar"><span class="status" id="bd-msg"></span><button class="btn sm" id="bd-refresh" type="button">Refresh</button></div>
     <div class="bd-seg" role="group" aria-label="Jobs or freelance">
-      <button type="button" id="bd-jobs">Jobs</button><button type="button" id="bd-free">Freelance</button>
+      <button type="button" id="bd-fit">For you</button><button type="button" id="bd-jobs">Jobs</button><button type="button" id="bd-free">Freelance</button>
     </div>
     <div class="bd-filters">
       <input class="full" type="search" id="bd-q" placeholder="Search title, company or skill" aria-label="Search">
@@ -1654,21 +1657,45 @@ const boardView = (() => {
   const boardWork = r => { const x = workType.ofBoard(r); return { workType: x.w || "", hours: x.h ?? null, partTime: x.q || 0, flexible: x.fx || 0 }; };
   const inTracker = r => jobs.find(j => j.id === alertDocId(r.k) || (r.u && j.url === r.u));
 
+  /* --- "For you": postings that fit Sunil's profile (Python full stack: Django, FastAPI, React...) --- */
+  // Weights for the skills on his CV. A posting must mention Python/Django/FastAPI or be clearly full stack/backend web work.
+  const FIT_SKILLS = [["Python", 30, /\bpython\b/], ["Django", 30, /\bdjango\b/], ["FastAPI", 25, /\bfast\s?api\b/], ["Flask", 12, /\bflask\b/],
+    ["DRF", 10, /django rest|\bdrf\b/], ["REST APIs", 8, /\brest(ful)?\b|\bapis?\b/], ["full stack", 15, /full[\s-]?stack/], ["backend", 10, /back[\s-]?end/],
+    ["React", 12, /\breact(\.?js)?\b/], ["TypeScript", 8, /\btypescript\b|\bts\b/], ["JavaScript", 5, /\bjavascript\b|\bjs\b/], ["PostgreSQL", 6, /postgres/],
+    ["SQL", 4, /\bsql\b|mysql/], ["web app", 5, /web (app|application|development|developer)/], ["Docker", 3, /\bdocker\b/], ["AWS", 3, /\baws\b/],
+    ["AI/LLM", 6, /\bllm\b|\bgpt\b|openai|gemini|claude|prompt engineer|\bai\b/]];
+  const FIT_CORE = /\bpython\b|\bdjango\b|fast\s?api|\bflask\b|full[\s-]?stack|back[\s-]?end|web develop|\breact\b/;
+  const FIT_OFF = /\b(principal|head of|director|vp|staff engineer|architect)\b/; // too senior for 7 years? keep but lower
+  const FIT_NOT = /\b(java|\.net|c#|php|ruby|golang|salesforce|sap|teacher|tutor|graphic design|logo|illustrat)\b/;
+  function fitScore(r) {
+    const title = (r.t || "").toLowerCase(), hay = `${title} ${r.x || ""}`.toLowerCase();
+    if (!FIT_CORE.test(hay)) return null;
+    let sc = 0; const why = [];
+    for (const [name, w, re] of FIT_SKILLS) if (re.test(hay)) { sc += re.test(title) ? w * 1.6 : w; if (why.length < 4 && w >= 8) why.push(name); }
+    if (!/\bpython\b|\bdjango\b|fast\s?api|\bflask\b/.test(hay) && FIT_NOT.test(title)) return null; // e.g. "Java full stack"
+    if (FIT_OFF.test(title)) sc -= 20;
+    if (/\bsenior\b|\blead\b/.test(title)) sc -= 5;
+    if (typeof r.m === "number") sc += r.m / 4;
+    const age = (Date.parse(today()) - Date.parse(r.d)) / 864e5; if (age <= 3) sc += 6; else if (age > 14) sc -= 6;
+    if (!r.f && r.v === "now") sc += 8; // fits his visa today
+    return sc >= 30 ? { sc: Math.round(sc), why } : null;
+  }
+
   function matches(r) {
-    if (mode === "free" ? !r.f : r.f) return false;
+    if (mode !== "fit" && (mode === "free" ? !r.f : r.f)) return false;
     if (f.q) { const hay = `${r.t} ${r.c} ${r.l} ${r.x || ""}`.toLowerCase(); if (!f.q.toLowerCase().split(/\s+/).every(w => hay.includes(w))) return false; }
     if (f.where === "sheffield" && !NEAR_SHEFFIELD.test(r.l)) return false;
     if (f.where === "london" && !/london/i.test(r.l)) return false;
     if (f.where === "remote" && !r.r) return false;
     if (f.days !== "any" && Date.parse(today()) - Date.parse(r.d) > (+f.days) * 864e5) return false;
-    if (mode === "jobs" && f.visa && r.v !== "now") return false;
+    if (mode !== "free" && !r.f && f.visa && r.v !== "now") return false;
     if (f.junior && !r.j) return false;
     if (f.source && r.s !== f.source) return false;
-    if ((f.work !== "any" || f.hours) && !workType.fits(workType.ofBoard(r), mode === "free" ? "any" : f.work, f.hours)) return false;
+    if ((f.work !== "any" || f.hours) && !workType.fits(workType.ofBoard(r), (mode === "free" || r.f) ? "any" : f.work, f.hours)) return false;
     return true;
   }
 
-  function itemEl(r) {
+  function itemEl(r, fit) {
     const it = el("div", "bd-item");
     const top = el("div", "top"); top.append(el("span", "role", r.t));
     if (r.v === "now" && !r.f) top.append(Object.assign(el("span", "pill", "Visa ok"), { style: "--c:var(--now)" }));
@@ -1679,6 +1706,7 @@ const boardView = (() => {
     meta.append(el("span", null, ago(r.d)), el("span", "bd-src", SOURCES[r.s] || r.s));
     if (r.m >= 35) meta.append(el("span", null, `CV match ${r.m}`));
     it.append(meta);
+    if (fit && fit.why.length) it.append(el("span", "bd-why", "Matches your " + fit.why.join(", ")));
     if (r.x) it.append(el("span", "note", r.x.length > 200 ? r.x.slice(0, 200).trimEnd() + "…" : r.x));
     const acts = el("div", "acts");
     if (r.u) { const a = el("a", "btn sm", "Open"); a.href = r.u; a.target = "_blank"; a.rel = "noopener noreferrer"; acts.append(a); }
@@ -1788,7 +1816,7 @@ ${cv.slice(0, 9000)}`;
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !pBg.hidden) pClose(); });
 
   function render() {
-    $("bd-jobs").setAttribute("aria-pressed", String(mode === "jobs")); $("bd-free").setAttribute("aria-pressed", String(mode === "free"));
+    $("bd-fit").setAttribute("aria-pressed", String(mode === "fit")); $("bd-jobs").setAttribute("aria-pressed", String(mode === "jobs")); $("bd-free").setAttribute("aria-pressed", String(mode === "free"));
     $("bd-jobs").textContent = `Jobs (${items.filter(r => !r.f).length})`; $("bd-free").textContent = `Freelance (${items.filter(r => r.f).length})`;
     $("bd-visaWrap").hidden = mode === "free";
     if ($("bd-q").value.trim() !== f.q) $("bd-q").value = f.q; $("bd-where").value = f.where; $("bd-days").value = f.days; $("bd-visa").checked = f.visa; $("bd-junior").checked = f.junior;
@@ -1796,12 +1824,14 @@ ${cv.slice(0, 9000)}`;
     const srcSel = $("bd-source"); const srcs = [...new Set(items.map(r => r.s))].sort();
     srcSel.replaceChildren(new Option("All sites", ""), ...srcs.map(s => new Option(SOURCES[s] || s, s))); srcSel.value = srcs.includes(f.source) ? f.source : "";
     const note = $("bd-note");
-    note.hidden = mode !== "free";
-    note.textContent = "Freelance work from anywhere in the world: software and web development, SAP, graphic design, and teaching those skills.";
+    note.hidden = mode === "jobs";
+    note.textContent = mode === "fit" ? "Jobs and freelance work picked for your profile: Python full stack with Django, FastAPI, React and REST APIs. Best matches first."
+      : "Freelance work from anywhere in the world: software and web development, SAP, graphic design, and teaching those skills.";
     $("bd-where").options[0].textContent = mode === "free" ? "Anywhere in the world" : "Anywhere in the UK";
     const list = $("bd-list"); list.replaceChildren();
     const show = items.filter(matches);
     if (!items.length) { list.append(el("div", "empty", jobapp.gh.ready() ? "Nothing yet. The board fills after the bot's next run. Tap Refresh to check." : "Add your GitHub token in My CV › App connections to load the board.")); return; }
+    if (mode === "fit") { renderFit(list, show); return; }
     if (!show.length) { list.append(el("div", "empty", "No postings match these filters.")); return; }
     const groups = new Map();
     for (const r of show) { if (!groups.has(r.g)) groups.set(r.g, []); groups.get(r.g).push(r); }
@@ -1823,6 +1853,20 @@ ${cv.slice(0, 9000)}`;
     });
   }
 
+  function renderFit(list, show) {
+    const scored = show.map(r => ({ r, fit: fitScore(r) })).filter(x => x.fit).sort((a, b) => b.fit.sc - a.fit.sc || (b.r.d > a.r.d ? 1 : -1));
+    for (const [key, label, rows] of [["fit-jobs", "Jobs for you", scored.filter(x => !x.r.f)], ["fit-free", "Freelance for you", scored.filter(x => x.r.f)]]) {
+      const h = el("div", "bd-fit-h", label); h.append(el("span", null, rows.length ? `${rows.length} ${rows.length === 1 ? "match" : "matches"}` : "")); list.append(h);
+      const box = el("div", "bd-items"); box.style.cssText = "display:flex;flex-direction:column;gap:10px"; list.append(box);
+      if (!rows.length) { box.append(el("div", "empty", key === "fit-jobs" ? "No matching jobs right now. New ones arrive every 2 hours." : "No matching freelance work right now. New gigs arrive every 6 hours.")); continue; }
+      const paint = () => { box.replaceChildren(); const n = shown[key] || 10;
+        rows.slice(0, n).forEach(x => box.append(itemEl(x.r, x.fit)));
+        if (rows.length > n) { const more = el("div", "bd-more"); const b = el("button", "btn sm", `Show ${Math.min(20, rows.length - n)} more`); b.type = "button";
+          b.onclick = () => { shown[key] = n + 20; paint(); }; more.append(b); box.append(more); } };
+      paint();
+    }
+  }
+
   async function load(force) {
     if (loading) return loading;
     if (!jobapp.gh.ready()) { render(); return; }
@@ -1842,6 +1886,7 @@ ${cv.slice(0, 9000)}`;
   }
 
   /* --- Wiring --- */
+  $("bd-fit").onclick = () => { mode = "fit"; saveFilters(); render(); };
   $("bd-jobs").onclick = () => { mode = "jobs"; saveFilters(); render(); };
   $("bd-free").onclick = () => { mode = "free"; saveFilters(); render(); };
   let qTimer = null;
