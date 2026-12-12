@@ -1757,6 +1757,8 @@ const boardView = (() => {
   function fitScore(r) {
     const title = (r.t || "").toLowerCase(), hay = `${title} ${r.x || ""}`.toLowerCase();
     if (!FIT_CORE.test(hay)) return null;
+    if (r.s === "github" && !r.p) return null; // bounties without a stated cash amount (tokens, "answer questions") are skipped
+    if (r.s === "hn" && / at (location|seeking|remote|willing)\b/i.test(r.t || "")) return null; // CVs posted in the hiring thread
     let sc = 0; const why = [];
     for (const [name, w, re] of FIT_SKILLS) if (re.test(hay)) { sc += re.test(title) ? w * 1.6 : w; if (why.length < 4 && w >= 8) why.push(name); }
     if (!/\bpython\b|\bdjango\b|fast\s?api|\bflask\b/.test(hay) && FIT_NOT.test(title)) return null; // e.g. "Java full stack"
