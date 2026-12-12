@@ -4,7 +4,8 @@
 <title>Job Assistant</title>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b0f1a">
+<meta name="theme-color" content="#130d14">
+<script>try{var t=localStorage.getItem("jt-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -142,69 +143,91 @@ details.saved summary{cursor:pointer;font-weight:600;font-size:14px}
 html,body{margin:0}
 .wrap{padding-top:max(20px,env(safe-area-inset-top,0px))}
 #connPanel label{margin-bottom:8px}
-/* ===== "Midnight aurora" look (12 Dec 2026): dark glass cards on a soft colour glow ===== */
-:root,:root[data-theme="light"],:root[data-theme="dark"]{
-  --bg:#0b0f1a; --surface:rgba(23,29,46,.72); --ink:#eef1fa; --muted:#98a2bd; --line:rgba(148,163,208,.16);
-  --accent:#7c8cff; --accent2:#22d3ee; --accent-ink:#ffffff; --accent-soft:rgba(124,140,255,.16);
-  --s-new:#22d3ee; --s-saved:#98a2bd; --s-applied:#7c8cff; --s-interview:#fbbf24; --s-offer:#34d399; --s-rejected:#fb7185;
-  --now:#34d399; --later:#c4b5fd; --glow:0 0 0 1px rgba(124,140,255,.35),0 8px 30px rgba(124,140,255,.25); color-scheme:dark}
-body{background:var(--bg);min-height:100vh}
+/* ===== "Sunset" look (12 Dec 2026): coral-to-amber accents, dark plum or warm light mode. Theme: html[data-theme] = light | dark, else follows the phone ===== */
+:root{
+  --grad:linear-gradient(135deg,#ff5e7e 0%,#ff8a4c 55%,#ffb547 100%); --accent:#ff6f61; --accent-ink:#ffffff;
+  --bg:#fbf6f2; --surface:rgba(255,255,255,.78); --ink:#2a1a22; --muted:#7a6670; --line:rgba(120,70,80,.14);
+  --accent-soft:rgba(255,111,97,.12); --field:rgba(255,255,255,.9); --shadow:0 8px 24px rgba(120,60,60,.10);
+  --s-new:#0e9f9a; --s-saved:#8a7a82; --s-applied:#e0566a; --s-interview:#d97706; --s-offer:#16a34a; --s-rejected:#dc2626;
+  --now:#16a34a; --later:#8b5cf6; --title:linear-gradient(90deg,#3b1d2a 0%,#e0566a 60%,#f08a3c 100%);
+  --g1:rgba(255,94,126,.18); --g2:rgba(255,181,71,.20); --g3:rgba(14,159,154,.10); --sheet:rgba(255,252,250,.98); color-scheme:light}
+:root[data-theme="dark"]{
+  --bg:#130d14; --surface:rgba(34,24,36,.72); --ink:#f6eef2; --muted:#b39fab; --line:rgba(255,190,200,.12);
+  --accent-soft:rgba(255,111,97,.16); --field:rgba(12,8,14,.6); --shadow:0 10px 28px rgba(0,0,0,.35);
+  --s-new:#2dd4bf; --s-saved:#b39fab; --s-applied:#ff7a8a; --s-interview:#fbbf24; --s-offer:#4ade80; --s-rejected:#fb7185;
+  --now:#4ade80; --later:#c4b5fd; --title:linear-gradient(90deg,#fff 0%,#ffc2c9 50%,#ffc67a 100%);
+  --g1:rgba(255,94,126,.24); --g2:rgba(255,138,76,.16); --g3:rgba(45,212,191,.12); --sheet:rgba(26,18,28,.97); color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#130d14; --surface:rgba(34,24,36,.72); --ink:#f6eef2; --muted:#b39fab; --line:rgba(255,190,200,.12);
+  --accent-soft:rgba(255,111,97,.16); --field:rgba(12,8,14,.6); --shadow:0 10px 28px rgba(0,0,0,.35);
+  --s-new:#2dd4bf; --s-saved:#b39fab; --s-applied:#ff7a8a; --s-interview:#fbbf24; --s-offer:#4ade80; --s-rejected:#fb7185;
+  --now:#4ade80; --later:#c4b5fd; --title:linear-gradient(90deg,#fff 0%,#ffc2c9 50%,#ffc67a 100%);
+  --g1:rgba(255,94,126,.24); --g2:rgba(255,138,76,.16); --g3:rgba(45,212,191,.12); --sheet:rgba(26,18,28,.97); color-scheme:dark}}
+body{background:var(--bg);min-height:100vh;transition:background .3s,color .3s}
 body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;
-  background:radial-gradient(40% 35% at 15% 10%,rgba(124,140,255,.28),transparent 70%),
-             radial-gradient(35% 30% at 90% 15%,rgba(34,211,238,.20),transparent 70%),
-             radial-gradient(45% 40% at 70% 95%,rgba(192,132,252,.18),transparent 70%)}
+  background:radial-gradient(40% 35% at 12% 8%,var(--g1),transparent 70%),radial-gradient(35% 30% at 92% 12%,var(--g2),transparent 70%),radial-gradient(45% 40% at 70% 95%,var(--g3),transparent 70%)}
 @media (prefers-reduced-motion:no-preference){body::before{animation:aurora 22s ease-in-out infinite alternate}}
 @keyframes aurora{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(-3%,2%,0) scale(1.08)}}
-h1{font-size:34px;letter-spacing:-.02em;background:linear-gradient(90deg,#fff 0%,#c7cffe 45%,#67e8f9 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
-.sub{color:var(--muted)}
-.tabs,.panel,.card,.invite,.stage,.empty,.bd-item,.bd-group,.bd-seg,.sheet,.out,.chat,details.saved{
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+h1{font-size:34px;letter-spacing:-.02em;background:var(--title);-webkit-background-clip:text;background-clip:text;color:transparent}
+.theme-btn{flex:none;width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:20px;cursor:pointer;box-shadow:var(--shadow);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.tabs,.panel,.card,.invite,.stage,.empty,.bd-item,.bd-group,.bd-seg,.out,.chat,details.saved{
   background:var(--surface);border-color:var(--line);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%)}
-.tabs,.bd-seg{border-radius:16px;padding:5px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.tabs,.bd-seg{border-radius:16px;padding:5px;box-shadow:var(--shadow)}
 .tab,.bd-seg button{border-radius:12px;transition:background .2s,color .2s}
-.tab[aria-selected="true"],.bd-seg button[aria-pressed="true"]{background:linear-gradient(135deg,#7c8cff,#22d3ee);color:#fff;box-shadow:0 4px 18px rgba(124,140,255,.45)}
-.btn{border-radius:12px;background:rgba(255,255,255,.04);border-color:var(--line);transition:transform .12s,box-shadow .2s,background .2s}
-.btn:hover{background:rgba(255,255,255,.08)}
-.btn.primary{background:linear-gradient(135deg,#7c8cff 0%,#22d3ee 100%);border-color:transparent;color:#fff;box-shadow:0 6px 20px rgba(124,140,255,.35)}
-.btn.primary:hover{box-shadow:var(--glow)}
+.tab[aria-selected="true"],.bd-seg button[aria-pressed="true"]{background:var(--grad)!important;color:#fff!important;box-shadow:0 4px 18px rgba(255,111,97,.40)}
+.btn{border-radius:12px;background:var(--surface);border-color:var(--line);transition:transform .12s,box-shadow .2s,filter .2s}
+.btn:hover{filter:brightness(1.05)}
+.btn.primary{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0 6px 20px rgba(255,111,97,.35)}
 @media (prefers-reduced-motion:no-preference){.btn:active{transform:scale(.97)}}
-.card,.invite,.bd-item{border-radius:16px;border-left-width:1px;position:relative;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.22)}
-.card::before,.invite::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c,var(--s-interview));box-shadow:0 0 14px var(--c,var(--s-interview))}
-.invite.done::before{background:var(--s-offer);box-shadow:0 0 14px var(--s-offer)}
-@media (prefers-reduced-motion:no-preference){.card,.bd-item{transition:transform .15s,box-shadow .2s}.card:hover,.bd-item:hover{transform:translateY(-2px);box-shadow:var(--glow)}}
-.stage{border-radius:14px}
+.card,.invite,.bd-item{border-radius:16px;border-left-width:1px;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+.card::before,.invite::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c,var(--s-interview));box-shadow:0 0 12px var(--c,var(--s-interview))}
+.invite.done::before{background:var(--s-offer);box-shadow:0 0 12px var(--s-offer)}
+@media (prefers-reduced-motion:no-preference){.card,.bd-item{transition:transform .15s,box-shadow .2s}.card:hover,.bd-item:hover{transform:translateY(-2px);box-shadow:0 0 0 1px rgba(255,111,97,.35),0 10px 30px rgba(255,111,97,.20)}}
+.stage{border-radius:14px;box-shadow:var(--shadow)}
 .stage b{font-size:24px}
 .stage i{height:4px;box-shadow:0 0 10px currentColor}
-.panel{border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
-.panel h3{color:#a5b4fc;letter-spacing:.12em}
-.big b{background:linear-gradient(90deg,#fff,#a5f3fc);-webkit-background-clip:text;background-clip:text;color:transparent}
-.chip{background:rgba(255,255,255,.04);border-color:var(--line)}
-.chip[aria-pressed="true"]{background:linear-gradient(135deg,#7c8cff,#22d3ee);color:#fff;border-color:transparent}
+.panel{border-radius:18px;box-shadow:var(--shadow)}
+.panel h3{color:var(--accent);letter-spacing:.12em}
+.big b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.chip{background:var(--surface);border-color:var(--line)}
+.chip[aria-pressed="true"]{background:var(--grad);color:#fff;border-color:transparent}
 .pill{background:color-mix(in srgb,var(--c) 14%,transparent);border-color:color-mix(in srgb,var(--c) 45%,transparent)}
-.next{background:rgba(124,140,255,.12);border:1px solid rgba(124,140,255,.25);border-radius:10px}
-input,select,textarea{background:rgba(8,11,20,.6);border-color:var(--line);border-radius:10px;color:var(--ink)}
-input:focus,select:focus,textarea:focus{border-color:#7c8cff;box-shadow:0 0 0 3px rgba(124,140,255,.25);outline:none}
+.next{background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);border-radius:10px}
+input,select,textarea{background:var(--field);border-color:var(--line);border-radius:10px;color:var(--ink)}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,111,97,.22);outline:none}
 .empty{border-radius:16px}
-.fab{background:linear-gradient(135deg,#7c8cff,#22d3ee)!important;color:#fff!important;border:0!important;box-shadow:0 10px 30px rgba(34,211,238,.35)!important}
-.sheet-bg{background:rgba(3,6,14,.6);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
-.sheet{background:rgba(17,22,36,.96);border-radius:22px 22px 0 0;border:1px solid var(--line)}
-.ring .fg{stroke:url(#none);stroke:#22d3ee}
-.bubble.them{background:rgba(255,255,255,.05)}
-.bd-fit-h{font-size:17px;background:linear-gradient(90deg,#fff,#a5f3fc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.fab{background:var(--grad)!important;color:#fff!important;border:0!important;box-shadow:0 10px 30px rgba(255,111,97,.40)!important}
+.mic-fab{background:linear-gradient(135deg,#14b8a6,#0e9f9a)!important;box-shadow:0 10px 30px rgba(20,184,166,.40)!important}
+.sheet-bg{background:rgba(20,8,14,.5);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.sheet{background:var(--sheet);border-radius:22px 22px 0 0;border:1px solid var(--line)}
+.ring .fg{stroke:var(--accent)}
+.bd-fit-h{font-size:17px;background:var(--title);-webkit-background-clip:text;background-clip:text;color:transparent}
 .bd-fit-h span{-webkit-text-fill-color:var(--muted)}
-.bd-why{color:#67e8f9}
-.out a{color:#93c5fd}
-::selection{background:rgba(124,140,255,.4)}
-.bd-seg button[aria-pressed="true"]{background:linear-gradient(135deg,#7c8cff,#22d3ee)!important;color:#fff!important;box-shadow:0 4px 18px rgba(124,140,255,.45)}
-.mic-fab{background:linear-gradient(135deg,#c084fc,#7c8cff)!important;box-shadow:0 10px 30px rgba(192,132,252,.45)!important}
+.bd-why{color:var(--s-new)}
+.out a{color:var(--accent)}
+::selection{background:rgba(255,111,97,.35)}
 </style>
 </head>
 <body>
 
 <div class="wrap">
-  <div>
-    <h1>Job tracker</h1>
-    <p class="sub">Every role you save or apply to, with a tailored CV, cover letter and interview prep for each, and interview invites from your inbox.</p>
+  <div class="head">
+    <div>
+      <h1>Job tracker</h1>
+      <p class="sub">Every role you save or apply to, with a tailored CV, cover letter and interview prep for each, and interview invites from your inbox.</p>
+    </div>
+    <button class="theme-btn" id="themeBtn" type="button" aria-label="Switch light or dark mode">🌙</button>
   </div>
+  <script>
+  (function(){var K="jt-theme",r=document.documentElement,b=document.getElementById("themeBtn"),m=matchMedia("(prefers-color-scheme: dark)");
+    function cur(){return r.dataset.theme||(m.matches?"dark":"light")}
+    function paint(){var d=cur()==="dark";b.textContent=d?"☀️":"🌙";b.setAttribute("aria-label",d?"Switch to light mode":"Switch to dark mode");
+      var t=document.querySelector('meta[name="theme-color"]');if(t)t.content=d?"#130d14":"#fbf6f2"}
+    try{var s=localStorage.getItem(K);if(s==="light"||s==="dark")r.dataset.theme=s}catch(e){}
+    b.onclick=function(){r.dataset.theme=cur()==="dark"?"light":"dark";try{localStorage.setItem(K,r.dataset.theme)}catch(e){}paint()};
+    m.addEventListener&&m.addEventListener("change",paint);paint()})();
+  </script>
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" id="tab-jobs" type="button">Jobs</button>
     <button class="tab" role="tab" id="tab-inbox" type="button">Inbox</button>
