@@ -1674,7 +1674,7 @@ const workType = (() => {
 const boardView = (() => {
   const SOURCES = { reed: "Reed", adzuna: "Adzuna", linkedin: "LinkedIn", indeed: "Indeed", remotive: "Remotive",
     jobicy: "Jobicy", himalayas: "Himalayas", remoteok: "Remote OK", weworkremotely: "We Work Remotely",
-    freelancer: "Freelancer.com", jooble: "Jooble" };
+    freelancer: "Freelancer.com", jooble: "Jooble", hn: "Hacker News", reddit: "Reddit", github: "GitHub bounty" };
   const NEAR_SHEFFIELD = /sheffield|rotherham|barnsley|doncaster|chesterfield|south yorkshire|leeds|wakefield/i;
   const CACHE = "jobapp-board";
   let items = [], loadedAt = 0, loading = null, mode = "fit", shown = {};
@@ -1737,7 +1737,7 @@ const boardView = (() => {
     </div>
     <p class="note" id="bd-note" hidden></p>
     <div id="bd-list" style="display:flex;flex-direction:column;gap:10px"></div>
-    <p class="note">From Reed, Adzuna, LinkedIn, Indeed, Remotive, Jobicy, Himalayas, Remote OK, We Work Remotely and Freelancer.com. Tap Open to see the full advert on the site.</p>`;
+    <p class="note">From Reed, Adzuna, LinkedIn, Indeed, Remotive, Jobicy, Himalayas, Remote OK, We Work Remotely, Freelancer.com, Hacker News (hiring and freelance threads), Reddit gig boards and paid GitHub bounties. Tap Open to see the full advert on the site.</p>`;
 
   const msg = t => { $("bd-msg").textContent = t || ""; };
   const ago = d => { const n = Math.round((Date.parse(today()) - Date.parse(d)) / 864e5); return n <= 0 ? "Today" : n === 1 ? "Yesterday" : n + " days ago"; };
@@ -1751,7 +1751,7 @@ const boardView = (() => {
     ["React", 12, /\breact(\.?js)?\b/], ["TypeScript", 8, /\btypescript\b|\bts\b/], ["JavaScript", 5, /\bjavascript\b|\bjs\b/], ["PostgreSQL", 6, /postgres/],
     ["SQL", 4, /\bsql\b|mysql/], ["web app", 5, /web (app|application|development|developer)/], ["Docker", 3, /\bdocker\b/], ["AWS", 3, /\baws\b/],
     ["AI/LLM", 6, /\bllm\b|\bgpt\b|openai|gemini|claude|prompt engineer|\bai\b/]];
-  const FIT_CORE = /\bpython\b|\bdjango\b|fast\s?api|\bflask\b|full[\s-]?stack|back[\s-]?end|web develop|\breact\b/;
+  const FIT_CORE = /\bpython\b|\bdjango\b|fast\s?api|\bflask\b|full[\s-]?stack|back[\s-]?end|web develop|\breact\b|paid bounty \((python|typescript|javascript)\)/;
   const FIT_OFF = /\b(principal|head of|director|vp|staff engineer|architect)\b/; // too senior for 7 years? keep but lower
   const FIT_NOT = /\b(java|\.net|c#|php|ruby|golang|salesforce|sap|teacher|tutor|graphic design|logo|illustrat)\b/;
   function fitScore(r) {
@@ -1765,6 +1765,8 @@ const boardView = (() => {
     if (typeof r.m === "number") sc += r.m / 4;
     const age = (Date.parse(today()) - Date.parse(r.d)) / 864e5; if (age <= 3) sc += 6; else if (age > 14) sc -= 6;
     if (!r.f && r.v === "now") sc += 8; // fits his visa today
+    if (r.f && r.p) sc += 6; // freelance work that states the money
+    if (r.s === "github") { sc += 10; why.unshift("paid bounty"); }
     return sc >= 30 ? { sc: Math.round(sc), why } : null;
   }
 
@@ -1912,7 +1914,7 @@ ${cv.slice(0, 9000)}`;
     srcSel.replaceChildren(new Option("All sites", ""), ...srcs.map(s => new Option(SOURCES[s] || s, s))); srcSel.value = srcs.includes(f.source) ? f.source : "";
     const note = $("bd-note");
     note.hidden = mode === "jobs";
-    note.textContent = mode === "fit" ? "Jobs and freelance work picked for your profile: Python full stack with Django, FastAPI, React and REST APIs. Best matches first."
+    note.textContent = mode === "fit" ? "Jobs, freelance gigs, private projects and paid bounties picked for your profile: Python full stack with Django, FastAPI, React and REST APIs. Best matches first."
       : "Freelance work from anywhere in the world: software and web development, SAP, graphic design, and teaching those skills.";
     $("bd-where").options[0].textContent = mode === "free" ? "Anywhere in the world" : "Anywhere in the UK";
     const list = $("bd-list"); list.replaceChildren();
@@ -1942,7 +1944,7 @@ ${cv.slice(0, 9000)}`;
 
   function renderFit(list, show) {
     const scored = show.map(r => ({ r, fit: fitScore(r) })).filter(x => x.fit).sort((a, b) => b.fit.sc - a.fit.sc || (b.r.d > a.r.d ? 1 : -1));
-    for (const [key, label, rows] of [["fit-jobs", "Jobs for you", scored.filter(x => !x.r.f)], ["fit-free", "Freelance for you", scored.filter(x => x.r.f)]]) {
+    for (const [key, label, rows] of [["fit-jobs", "Jobs for you", scored.filter(x => !x.r.f)], ["fit-free", "Freelance, private projects & bounties", scored.filter(x => x.r.f)]]) {
       const h = el("div", "bd-fit-h", label); h.append(el("span", null, rows.length ? `${rows.length} ${rows.length === 1 ? "match" : "matches"}` : "")); list.append(h);
       const box = el("div", "bd-items"); box.style.cssText = "display:flex;flex-direction:column;gap:10px"; list.append(box);
       if (!rows.length) { box.append(el("div", "empty", key === "fit-jobs" ? "No matching jobs right now. New ones arrive every 2 hours." : "No matching freelance work right now. New gigs arrive every 6 hours.")); continue; }
