@@ -342,6 +342,15 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
 .li-quick a.chip::after{content:" ↗";color:var(--muted)}
 .bd-item.li .acts .btn:first-child{background:linear-gradient(135deg,#2f8cff,#0a66c2);color:#fff;border-color:transparent;box-shadow:0 6px 18px rgba(10,102,194,.4)}
 .li-new{flex:none;font:700 10px var(--f-body);letter-spacing:.08em;color:#fff;background:linear-gradient(135deg,#2f8cff,#7c5cff);border-radius:999px;padding:3px 8px}
+.li-add{display:grid;grid-template-columns:1fr auto auto;gap:8px}
+.li-add input{font-size:15px;padding:10px 12px}
+.li-opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.li-opts select{font-size:13px;padding:8px 6px}
+.li-chip{display:inline-flex;align-items:center;border-radius:999px;background:var(--surface2);border:1px solid var(--line);overflow:hidden;transition:transform .2s}
+.li-chip a{padding:7px 4px 7px 12px;font:600 13px var(--f-body);color:var(--ink);text-decoration:none}
+.li-chip a::after{content:" ↗";color:#2f8cff}
+.li-chip button{border:0;background:transparent;color:var(--muted);font-size:17px;line-height:1;padding:6px 10px 6px 6px;cursor:pointer}
+@media (prefers-reduced-motion:no-preference){.li-chip:active{transform:scale(.95)}}
 ::selection{background:rgba(124,92,255,.35)}
 @media (max-width:380px){h1{font-size:26px}.li-stats b{font-size:18px}.tabs.dock .tab{font-size:9.5px!important}}
 </style>
@@ -2401,11 +2410,17 @@ const linkedinView = (() => {
   const view = el("section"); view.id = "view-linkedin"; view.hidden = true; view.style.cssText = "flex-direction:column;gap:14px";
   $("view-board").after(view);
   const LI = "https://www.linkedin.com/jobs/search/?";
-  const quick = [["Python developer", { keywords: "python developer" }], ["Django", { keywords: "django developer" }],
-    ["Full stack Python", { keywords: "full stack python react" }], ["FastAPI", { keywords: "fastapi" }],
-    ["Python contract", { keywords: "python developer", f_JT: "C" }], ["Part-time developer", { keywords: "software developer", f_JT: "P" }],
-    ["Remote Python", { keywords: "python developer", f_WT: "2" }], ["Sheffield", { keywords: "software developer", location: "Sheffield, England, United Kingdom", distance: "25" }]];
-  const quickUrl = p => LI + new URLSearchParams({ location: "United Kingdom", f_TPR: "r86400", ...p }).toString();
+  // Saved LinkedIn searches: the starter ones plus any you add (kept on this device).
+  const STARTERS = ["python developer", "django developer", "full stack python", "fastapi", "backend python", "react developer"];
+  let saved = STARTERS.slice();
+  try { const v = JSON.parse(localStorage.getItem("jt-li-searches") || "null"); if (Array.isArray(v)) saved = v; } catch (e) {}
+  let opt = { when: "r86400", where: "uk", type: "" };
+  try { Object.assign(opt, JSON.parse(localStorage.getItem("jt-li-opts") || "{}")); } catch (e) {}
+  const saveSearches = () => { try { localStorage.setItem("jt-li-searches", JSON.stringify(saved)); localStorage.setItem("jt-li-opts", JSON.stringify(opt)); } catch (e) {} };
+  const WHERE = { uk: { location: "United Kingdom" }, sheffield: { location: "Sheffield, England, United Kingdom", distance: "25" },
+    london: { location: "London, England, United Kingdom", distance: "25" }, remote: { location: "United Kingdom", f_WT: "2" } };
+  const searchUrl = kw => { const p = { keywords: kw, ...WHERE[opt.where] || WHERE.uk };
+    if (opt.when) p.f_TPR = opt.when; if (opt.type) p.f_JT = opt.type; return LI + new URLSearchParams(p).toString(); };
   view.innerHTML = `
     <div class="li-hero">
       <div class="li-top"><div class="li-logo" aria-hidden="true">in</div>
@@ -2423,8 +2438,18 @@ const linkedinView = (() => {
     <div id="li-list" style="display:flex;flex-direction:column;gap:10px"></div>
     <div class="li-quick">
       <h3>Search LinkedIn live</h3>
-      <p class="note" style="margin:0">Opens LinkedIn with jobs posted in the last 24 hours. Apply there yourself.</p>
-      <div class="chips">${quick.map(([l, p]) => `<a class="chip" target="_blank" rel="noopener noreferrer" href="${quickUrl(p)}">${l}</a>`).join("")}</div>
+      <p class="note" style="margin:0">Type what you want, like full stack or FastAPI, and tap Search. Save it to keep it as a button. Opens LinkedIn; apply there yourself.</p>
+      <form class="li-add" id="li-add" autocomplete="off">
+        <input type="search" id="li-kw" placeholder="e.g. full stack, fastapi, django" aria-label="LinkedIn search words" enterkeyhint="search">
+        <button class="btn primary" type="submit">Search</button>
+        <button class="btn" type="button" id="li-save">Save</button>
+      </form>
+      <div class="li-opts">
+        <select id="li-when" aria-label="Posted"><option value="r86400">24 hours</option><option value="r259200">3 days</option><option value="r604800">This week</option><option value="">Any time</option></select>
+        <select id="li-where" aria-label="Where"><option value="uk">All UK</option><option value="sheffield">Sheffield</option><option value="london">London</option><option value="remote">Remote</option></select>
+        <select id="li-type" aria-label="Job type"><option value="">Any type</option><option value="C">Contract</option><option value="P">Part-time</option><option value="T">Temporary</option><option value="F">Full-time</option></select>
+      </div>
+      <div class="chips" id="li-chips"></div>
     </div>`;
   let shown = 20;
   const age = r => (Date.parse(today()) - Date.parse(r.d)) / 864e5;
@@ -2463,6 +2488,25 @@ const linkedinView = (() => {
     if (rows.length > shown) { const b = el("button", "btn", `Show ${Math.min(20, rows.length - shown)} more`); b.type = "button"; b.onclick = () => { shown += 20; render(); }; list.append(b); }
   }
   view.querySelectorAll(".li-seg button").forEach(b => b.onclick = () => { mode = b.dataset.m; shown = 20; keep(); render(); });
+  function paintChips() {
+    const box = $("li-chips"); box.replaceChildren();
+    for (const kw of saved) {
+      const c = el("span", "li-chip");
+      const a = el("a", null, kw); a.href = searchUrl(kw); a.target = "_blank"; a.rel = "noopener noreferrer";
+      const x = el("button", null, "×"); x.type = "button"; x.setAttribute("aria-label", "Remove " + kw);
+      x.onclick = () => { saved = saved.filter(k => k !== kw); saveSearches(); paintChips(); };
+      c.append(a, x); box.append(c);
+    }
+    if (!saved.length) box.append(el("span", "note", "No saved searches. Type one above and tap Save."));
+  }
+  const kwNow = () => $("li-kw").value.trim().replace(/\s+/g, " ");
+  $("li-add").onsubmit = e => { e.preventDefault(); const kw = kwNow(); if (!kw) { $("li-kw").focus(); return; } window.open(searchUrl(kw), "_blank", "noopener"); };
+  $("li-save").onclick = () => { const kw = kwNow(); if (!kw) { $("li-kw").focus(); return; }
+    if (!saved.some(k => k.toLowerCase() === kw.toLowerCase())) saved.unshift(kw); saveSearches(); paintChips(); $("li-kw").value = ""; };
+  for (const [id, key] of [["li-when", "when"], ["li-where", "where"], ["li-type", "type"]]) {
+    $(id).value = opt[key]; $(id).onchange = e => { opt[key] = e.target.value; saveSearches(); paintChips(); };
+  }
+  paintChips();
   let t = null;
   $("li-q").oninput = e => { clearTimeout(t); t = setTimeout(() => { q = e.target.value.trim(); shown = 20; render(); }, 250); };
   $("li-days").onchange = e => { days = e.target.value; keep(); render(); };
