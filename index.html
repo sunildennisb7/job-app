@@ -4,7 +4,7 @@
 <title>Job Assistant</title>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#130d14">
+<meta name="theme-color" content="#07060f">
 <script>try{var t=localStorage.getItem("jt-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -15,7 +15,7 @@
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
 /* Layout: one phone-width column; tabs (Jobs / This week / My CV); job details and AI tools open in a bottom sheet. */
 :root{
@@ -143,79 +143,216 @@ details.saved summary{cursor:pointer;font-weight:600;font-size:14px}
 html,body{margin:0}
 .wrap{padding-top:max(20px,env(safe-area-inset-top,0px))}
 #connPanel label{margin-bottom:8px}
-/* ===== "Sunset" look (12 Dec 2026): coral-to-amber accents, dark plum or warm light mode. Theme: html[data-theme] = light | dark, else follows the phone ===== */
+/* ===== "Nebula" look (14 Dec 2026): deep-space glass, cyan-violet-pink neon, 3D scene behind the app, tilt cards, bottom dock.
+   Theme: html[data-theme] = light | dark, else follows the phone. All motion switches off with the phone's Reduce Motion setting. ===== */
 :root{
-  --grad:linear-gradient(135deg,#ff5e7e 0%,#ff8a4c 55%,#ffb547 100%); --accent:#ff6f61; --accent-ink:#ffffff;
-  --bg:#fbf6f2; --surface:rgba(255,255,255,.78); --ink:#2a1a22; --muted:#7a6670; --line:rgba(120,70,80,.14);
-  --accent-soft:rgba(255,111,97,.12); --field:rgba(255,255,255,.9); --shadow:0 8px 24px rgba(120,60,60,.10);
-  --s-new:#0e9f9a; --s-saved:#8a7a82; --s-applied:#e0566a; --s-interview:#d97706; --s-offer:#16a34a; --s-rejected:#dc2626;
-  --now:#16a34a; --later:#8b5cf6; --title:linear-gradient(90deg,#3b1d2a 0%,#e0566a 60%,#f08a3c 100%);
-  --g1:rgba(255,94,126,.18); --g2:rgba(255,181,71,.20); --g3:rgba(14,159,154,.10); --sheet:rgba(255,252,250,.98); color-scheme:light}
+  --grad:linear-gradient(135deg,#00c6ff 0%,#7c5cff 52%,#ff4fd8 100%); --grad2:linear-gradient(135deg,#7c5cff,#ff4fd8); --accent:#6d4dff; --accent-ink:#fff;
+  --bg:#eef0ff; --surface:rgba(255,255,255,.66); --surface2:rgba(255,255,255,.86); --ink:#16143a; --muted:#5f6290; --line:rgba(70,70,160,.13);
+  --accent-soft:rgba(124,92,255,.12); --field:rgba(255,255,255,.92); --shadow:0 10px 30px rgba(60,50,160,.12),0 1px 0 rgba(255,255,255,.7) inset;
+  --s-new:#0891b2; --s-saved:#7c7fa8; --s-applied:#6d4dff; --s-interview:#d97706; --s-offer:#059669; --s-rejected:#e11d48;
+  --now:#059669; --later:#9333ea; --title:linear-gradient(90deg,#1e1b5e 0%,#6d4dff 45%,#e0309f 100%);
+  --o1:rgba(0,198,255,.45); --o2:rgba(124,92,255,.42); --o3:rgba(255,79,216,.32); --gridc:rgba(109,77,255,.22);
+  --sheet:rgba(250,250,255,.97); --glow:0 0 0 1px rgba(124,92,255,.35),0 14px 40px rgba(124,92,255,.25); color-scheme:light}
 :root[data-theme="dark"]{
-  --bg:#130d14; --surface:rgba(34,24,36,.72); --ink:#f6eef2; --muted:#b39fab; --line:rgba(255,190,200,.12);
-  --accent-soft:rgba(255,111,97,.16); --field:rgba(12,8,14,.6); --shadow:0 10px 28px rgba(0,0,0,.35);
-  --s-new:#2dd4bf; --s-saved:#b39fab; --s-applied:#ff7a8a; --s-interview:#fbbf24; --s-offer:#4ade80; --s-rejected:#fb7185;
-  --now:#4ade80; --later:#c4b5fd; --title:linear-gradient(90deg,#fff 0%,#ffc2c9 50%,#ffc67a 100%);
-  --g1:rgba(255,94,126,.24); --g2:rgba(255,138,76,.16); --g3:rgba(45,212,191,.12); --sheet:rgba(26,18,28,.97); color-scheme:dark}
+  --bg:#07060f; --surface:rgba(24,22,50,.55); --surface2:rgba(30,28,62,.85); --ink:#eef0ff; --muted:#a0a3cf; --line:rgba(160,170,255,.14);
+  --accent:#8b74ff; --accent-soft:rgba(124,92,255,.18); --field:rgba(8,8,22,.65); --shadow:0 14px 40px rgba(0,0,0,.45),0 1px 0 rgba(255,255,255,.06) inset;
+  --s-new:#22d3ee; --s-saved:#a0a3cf; --s-applied:#a78bfa; --s-interview:#fbbf24; --s-offer:#34d399; --s-rejected:#fb7185;
+  --now:#34d399; --later:#e879f9; --title:linear-gradient(90deg,#ffffff 0%,#9be7ff 40%,#c4b5fd 70%,#ff9de6 100%);
+  --o1:rgba(0,198,255,.35); --o2:rgba(124,92,255,.45); --o3:rgba(255,79,216,.30); --gridc:rgba(124,92,255,.35);
+  --sheet:rgba(14,12,32,.97); --glow:0 0 0 1px rgba(139,116,255,.5),0 16px 50px rgba(124,92,255,.35); color-scheme:dark}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#130d14; --surface:rgba(34,24,36,.72); --ink:#f6eef2; --muted:#b39fab; --line:rgba(255,190,200,.12);
-  --accent-soft:rgba(255,111,97,.16); --field:rgba(12,8,14,.6); --shadow:0 10px 28px rgba(0,0,0,.35);
-  --s-new:#2dd4bf; --s-saved:#b39fab; --s-applied:#ff7a8a; --s-interview:#fbbf24; --s-offer:#4ade80; --s-rejected:#fb7185;
-  --now:#4ade80; --later:#c4b5fd; --title:linear-gradient(90deg,#fff 0%,#ffc2c9 50%,#ffc67a 100%);
-  --g1:rgba(255,94,126,.24); --g2:rgba(255,138,76,.16); --g3:rgba(45,212,191,.12); --sheet:rgba(26,18,28,.97); color-scheme:dark}}
-body{background:var(--bg);min-height:100vh;transition:background .3s,color .3s}
-body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;
-  background:radial-gradient(40% 35% at 12% 8%,var(--g1),transparent 70%),radial-gradient(35% 30% at 92% 12%,var(--g2),transparent 70%),radial-gradient(45% 40% at 70% 95%,var(--g3),transparent 70%)}
-@media (prefers-reduced-motion:no-preference){body::before{animation:aurora 22s ease-in-out infinite alternate}}
-@keyframes aurora{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(-3%,2%,0) scale(1.08)}}
-.head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-h1{font-size:34px;letter-spacing:-.02em;background:var(--title);-webkit-background-clip:text;background-clip:text;color:transparent}
-.theme-btn{flex:none;width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:20px;cursor:pointer;box-shadow:var(--shadow);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
-.tabs,.panel,.card,.invite,.stage,.empty,.bd-item,.bd-group,.bd-seg,.out,.chat,details.saved{
-  background:var(--surface);border-color:var(--line);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%)}
-.tabs,.bd-seg{border-radius:16px;padding:5px;box-shadow:var(--shadow)}
-.tab,.bd-seg button{border-radius:12px;transition:background .2s,color .2s}
-.tab[aria-selected="true"],.bd-seg button[aria-pressed="true"]{background:var(--grad)!important;color:#fff!important;box-shadow:0 4px 18px rgba(255,111,97,.40)}
-.btn{border-radius:12px;background:var(--surface);border-color:var(--line);transition:transform .12s,box-shadow .2s,filter .2s}
-.btn:hover{filter:brightness(1.05)}
-.btn.primary{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0 6px 20px rgba(255,111,97,.35)}
-@media (prefers-reduced-motion:no-preference){.btn:active{transform:scale(.97)}}
-.card,.invite,.bd-item{border-radius:16px;border-left-width:1px;position:relative;overflow:hidden;box-shadow:var(--shadow)}
-.card::before,.invite::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c,var(--s-interview));box-shadow:0 0 12px var(--c,var(--s-interview))}
-.invite.done::before{background:var(--s-offer);box-shadow:0 0 12px var(--s-offer)}
-@media (prefers-reduced-motion:no-preference){.card,.bd-item{transition:transform .15s,box-shadow .2s}.card:hover,.bd-item:hover{transform:translateY(-2px);box-shadow:0 0 0 1px rgba(255,111,97,.35),0 10px 30px rgba(255,111,97,.20)}}
-.stage{border-radius:14px;box-shadow:var(--shadow)}
-.stage b{font-size:24px}
-.stage i{height:4px;box-shadow:0 0 10px currentColor}
-.panel{border-radius:18px;box-shadow:var(--shadow)}
-.panel h3{color:var(--accent);letter-spacing:.12em}
+  --bg:#07060f; --surface:rgba(24,22,50,.55); --surface2:rgba(30,28,62,.85); --ink:#eef0ff; --muted:#a0a3cf; --line:rgba(160,170,255,.14);
+  --accent:#8b74ff; --accent-soft:rgba(124,92,255,.18); --field:rgba(8,8,22,.65); --shadow:0 14px 40px rgba(0,0,0,.45),0 1px 0 rgba(255,255,255,.06) inset;
+  --s-new:#22d3ee; --s-saved:#a0a3cf; --s-applied:#a78bfa; --s-interview:#fbbf24; --s-offer:#34d399; --s-rejected:#fb7185;
+  --now:#34d399; --later:#e879f9; --title:linear-gradient(90deg,#ffffff 0%,#9be7ff 40%,#c4b5fd 70%,#ff9de6 100%);
+  --o1:rgba(0,198,255,.35); --o2:rgba(124,92,255,.45); --o3:rgba(255,79,216,.30); --gridc:rgba(124,92,255,.35);
+  --sheet:rgba(14,12,32,.97); --glow:0 0 0 1px rgba(139,116,255,.5),0 16px 50px rgba(124,92,255,.35); color-scheme:dark}}
+:root{--f-display:"Sora",ui-sans-serif,system-ui,sans-serif;--f-body:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+body{background:var(--bg);min-height:100vh;transition:background .4s,color .4s;-webkit-tap-highlight-color:transparent}
+.wrap{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 120px)}
+
+/* --- 3D scene behind everything --- */
+#scene{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;perspective:700px;--px:0;--py:0}
+#scene .orb{position:absolute;border-radius:50%;filter:blur(2px);transform:translate3d(calc(var(--px)*var(--d)),calc(var(--py)*var(--d)),0)}
+#scene .orb::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.55),transparent 38%)}
+#scene .o1{--d:-26px;width:46vmax;height:46vmax;left:-14vmax;top:-12vmax;background:radial-gradient(circle at 40% 40%,var(--o1),transparent 66%)}
+#scene .o2{--d:18px;width:40vmax;height:40vmax;right:-14vmax;top:16vh;background:radial-gradient(circle at 40% 40%,var(--o2),transparent 66%)}
+#scene .o3{--d:-12px;width:34vmax;height:34vmax;left:18vw;bottom:-14vmax;background:radial-gradient(circle at 40% 40%,var(--o3),transparent 66%)}
+#scene .gem{position:absolute;width:64px;height:64px;transform-style:preserve-3d;right:9vw;top:58vh;opacity:.55}
+#scene .gem i{position:absolute;inset:0;border:1px solid rgba(160,150,255,.6);background:linear-gradient(135deg,rgba(0,198,255,.18),rgba(255,79,216,.12));border-radius:6px}
+#scene .gem i:nth-child(1){transform:translateZ(32px)}#scene .gem i:nth-child(2){transform:rotateY(180deg) translateZ(32px)}
+#scene .gem i:nth-child(3){transform:rotateY(90deg) translateZ(32px)}#scene .gem i:nth-child(4){transform:rotateY(-90deg) translateZ(32px)}
+#scene .gem i:nth-child(5){transform:rotateX(90deg) translateZ(32px)}#scene .gem i:nth-child(6){transform:rotateX(-90deg) translateZ(32px)}
+#scene .gem.g2{width:36px;height:36px;left:7vw;top:30vh;right:auto;opacity:.45}
+#scene .gem.g2 i:nth-child(1){transform:translateZ(18px)}#scene .gem.g2 i:nth-child(2){transform:rotateY(180deg) translateZ(18px)}
+#scene .gem.g2 i:nth-child(3){transform:rotateY(90deg) translateZ(18px)}#scene .gem.g2 i:nth-child(4){transform:rotateY(-90deg) translateZ(18px)}
+#scene .gem.g2 i:nth-child(5){transform:rotateX(90deg) translateZ(18px)}#scene .gem.g2 i:nth-child(6){transform:rotateX(-90deg) translateZ(18px)}
+#scene .floor{position:absolute;left:-50%;right:-50%;bottom:-8vh;height:62vh;transform-origin:50% 100%;transform:rotateX(76deg);
+  background-image:linear-gradient(var(--gridc) 1px,transparent 1px),linear-gradient(90deg,var(--gridc) 1px,transparent 1px);background-size:56px 56px;
+  -webkit-mask-image:linear-gradient(to top,#000 0%,rgba(0,0,0,.5) 45%,transparent 85%);mask-image:linear-gradient(to top,#000 0%,rgba(0,0,0,.5) 45%,transparent 85%)}
+#scene .stars{position:absolute;inset:0;opacity:.7;background-image:radial-gradient(1px 1px at 12% 18%,#fff,transparent),radial-gradient(1px 1px at 72% 12%,#fff,transparent),
+  radial-gradient(1.5px 1.5px at 42% 36%,#c4b5fd,transparent),radial-gradient(1px 1px at 88% 44%,#fff,transparent),radial-gradient(1px 1px at 22% 62%,#9be7ff,transparent),
+  radial-gradient(1.5px 1.5px at 58% 70%,#fff,transparent),radial-gradient(1px 1px at 8% 86%,#ff9de6,transparent),radial-gradient(1px 1px at 94% 82%,#fff,transparent)}
+:root[data-theme="light"] #scene .stars{opacity:0}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) #scene .stars{opacity:0}}
+@media (prefers-reduced-motion:no-preference){
+  #scene .floor{animation:floor 3.2s linear infinite}
+  #scene .o1{animation:drift1 18s ease-in-out infinite alternate}#scene .o2{animation:drift2 22s ease-in-out infinite alternate}#scene .o3{animation:drift1 26s ease-in-out infinite alternate-reverse}
+  #scene .gem{animation:spin3d 16s linear infinite}#scene .gem.g2{animation-duration:11s;animation-direction:reverse}
+  #scene .stars{animation:twinkle 5s ease-in-out infinite alternate}}
+@keyframes floor{to{background-position:0 56px}}
+@keyframes drift1{to{translate:4vw 5vh;scale:1.08}}
+@keyframes drift2{to{translate:-5vw -4vh;scale:.94}}
+@keyframes spin3d{from{transform:rotateX(0) rotateY(0)}to{transform:rotateX(360deg) rotateY(720deg)}}
+@keyframes twinkle{to{opacity:.35}}
+
+/* --- Header with a spinning 3D cube logo --- */
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:14px;min-width:0}
+.cube-wrap{flex:none;width:46px;height:46px;perspective:600px;margin-left:4px}
+.cube{position:relative;width:46px;height:46px;transform-style:preserve-3d;transform:rotateX(-22deg) rotateY(32deg)}
+.cube b{position:absolute;inset:0;display:grid;place-items:center;font:800 20px var(--f-display);color:#fff;border-radius:10px;background:var(--grad);
+  border:1px solid rgba(255,255,255,.35);box-shadow:inset 0 0 18px rgba(255,255,255,.25);backface-visibility:hidden}
+.cube b:nth-child(1){transform:translateZ(23px)}.cube b:nth-child(2){transform:rotateY(90deg) translateZ(23px);filter:brightness(.85)}
+.cube b:nth-child(3){transform:rotateY(180deg) translateZ(23px)}.cube b:nth-child(4){transform:rotateY(-90deg) translateZ(23px);filter:brightness(.85)}
+.cube b:nth-child(5){transform:rotateX(90deg) translateZ(23px);filter:brightness(1.15)}.cube b:nth-child(6){transform:rotateX(-90deg) translateZ(23px);filter:brightness(.7)}
+@media (prefers-reduced-motion:no-preference){.cube{animation:cube 12s cubic-bezier(.6,0,.4,1) infinite}}
+@keyframes cube{0%,12%{transform:rotateX(-22deg) rotateY(32deg)}25%,37%{transform:rotateX(-22deg) rotateY(122deg)}50%,62%{transform:rotateX(-22deg) rotateY(212deg)}75%,87%{transform:rotateX(68deg) rotateY(302deg)}100%{transform:rotateX(-22deg) rotateY(392deg)}}
+h1{font-family:var(--f-display);font-size:30px;font-weight:800;letter-spacing:-.03em;background:var(--title);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+@media (prefers-reduced-motion:no-preference){h1{animation:sheen 8s ease-in-out infinite alternate}}
+@keyframes sheen{to{background-position:100% 0}}
+.head .sub{margin-top:2px}
+.hello{font:600 12px var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 2px}
+.theme-btn{flex:none;width:46px;height:46px;border-radius:16px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:20px;cursor:pointer;
+  box-shadow:var(--shadow);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);transition:transform .3s}
+@media (prefers-reduced-motion:no-preference){.theme-btn:active{transform:rotate(180deg) scale(.9)}}
+
+/* --- Glass surfaces --- */
+.panel,.card,.invite,.stage,.empty,.bd-item,.bd-group,.bd-seg,.out,.chat,details.saved,.li-hero,.li-quick{
+  background:var(--surface);border:1px solid var(--line);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%)}
+.panel{border-radius:22px;box-shadow:var(--shadow)}
+.panel h3{color:var(--accent);letter-spacing:.14em}
+.stage{border-radius:18px;box-shadow:var(--shadow);transform-style:preserve-3d}
+.stage b{font-size:24px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stage i{height:4px;box-shadow:0 0 12px currentColor}
 .big b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.chip{background:var(--surface);border-color:var(--line)}
-.chip[aria-pressed="true"]{background:var(--grad);color:#fff;border-color:transparent}
-.pill{background:color-mix(in srgb,var(--c) 14%,transparent);border-color:color-mix(in srgb,var(--c) 45%,transparent)}
-.next{background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);border-radius:10px}
-input,select,textarea{background:var(--field);border-color:var(--line);border-radius:10px;color:var(--ink)}
-input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,111,97,.22);outline:none}
-.empty{border-radius:16px}
-.fab{background:var(--grad)!important;color:#fff!important;border:0!important;box-shadow:0 10px 30px rgba(255,111,97,.40)!important}
-.mic-fab{background:linear-gradient(135deg,#14b8a6,#0e9f9a)!important;box-shadow:0 10px 30px rgba(20,184,166,.40)!important}
-.sheet-bg{background:rgba(20,8,14,.5);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
-.sheet{background:var(--sheet);border-radius:22px 22px 0 0;border:1px solid var(--line)}
-.ring .fg{stroke:var(--accent)}
-.bd-fit-h{font-size:17px;background:var(--title);-webkit-background-clip:text;background-clip:text;color:transparent}
+.card,.invite,.bd-item{border-radius:20px;position:relative;overflow:hidden;box-shadow:var(--shadow);border-left-width:1px;
+  transform-style:preserve-3d;will-change:transform;transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .3s}
+.card::before,.invite::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:0 4px 4px 0;background:var(--c,var(--s-interview));box-shadow:0 0 14px var(--c,var(--s-interview))}
+.invite.done::before{background:var(--s-offer);box-shadow:0 0 14px var(--s-offer)}
+.card::after,.invite::after,.bd-item::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;
+  background:radial-gradient(260px circle at var(--gx,50%) var(--gy,0%),rgba(255,255,255,.22),transparent 60%)}
+.tilt-on::after{opacity:1}
+.tilt-on{box-shadow:var(--glow)}
+.bd-items{gap:10px}
+.bd-group .bd-items{padding:0 10px 10px;gap:8px}
+.bd-group .bd-item{border-radius:16px}
+.bd-group{border-radius:20px;box-shadow:var(--shadow)}
+.bd-group>summary{padding:14px 16px;font-family:var(--f-display)}
+.bd-item .role,.card .role{font-family:var(--f-display);font-weight:700;letter-spacing:-.01em}
+.bd-src{border-radius:999px;padding:1px 8px;background:var(--accent-soft);border-color:transparent;color:var(--accent);font-weight:600}
+.bd-why{color:var(--s-new);font-weight:600}
+.bd-fit-h{font:800 18px var(--f-display);background:var(--title);-webkit-background-clip:text;background-clip:text;color:transparent;margin-top:10px}
 .bd-fit-h span{-webkit-text-fill-color:var(--muted)}
-.bd-why{color:var(--s-new)}
-.out a{color:var(--accent)}
-::selection{background:rgba(255,111,97,.35)}
+.empty{border-radius:20px;border-style:dashed}
+
+/* --- Buttons and inputs --- */
+.btn{border-radius:14px;background:var(--surface2);border:1px solid var(--line);color:var(--ink);position:relative;overflow:hidden;
+  transition:transform .15s,box-shadow .25s,filter .2s}
+.btn:hover{filter:brightness(1.06)}
+.btn.primary{background:var(--grad);background-size:160% 160%;border-color:transparent;color:#fff;box-shadow:0 8px 24px rgba(124,92,255,.38)}
+.btn.primary::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;transform:skewX(-20deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent)}
+@media (prefers-reduced-motion:no-preference){
+  .btn:active{transform:translateY(1px) scale(.96)}
+  .btn.primary{animation:gradmove 6s ease infinite}
+  .btn.primary::after{animation:shine 4.5s ease-in-out infinite}}
+@keyframes gradmove{50%{background-position:100% 100%}}
+@keyframes shine{0%,70%{left:-60%}100%{left:130%}}
+.chip{background:var(--surface);border:1px solid var(--line);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);transition:transform .2s,background .2s}
+.chip[aria-pressed="true"]{background:var(--grad);color:#fff;border-color:transparent;box-shadow:0 6px 18px rgba(124,92,255,.35)}
+.pill{background:color-mix(in srgb,var(--c) 16%,transparent);border-color:color-mix(in srgb,var(--c) 45%,transparent)}
+.next{background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 28%,transparent);border-radius:12px}
+input,select,textarea{background:var(--field);border:1px solid var(--line);border-radius:12px;color:var(--ink)}
+.bd-filters input[type=search],.bd-filters select{background:var(--field);border-radius:12px}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(124,92,255,.22);outline:none}
+.bd-seg{border-radius:18px;padding:5px;box-shadow:var(--shadow)}
+.bd-seg button{border-radius:13px;transition:background .25s,color .25s,transform .2s}
+.bd-seg button[aria-pressed="true"]{background:var(--grad)!important;color:#fff!important;box-shadow:0 6px 18px rgba(124,92,255,.4)}
+
+/* --- Bottom dock (the tabs) --- */
+.tabs.dock{position:fixed!important;z-index:6;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);transform:translateX(-50%);
+  display:flex!important;gap:2px;width:min(560px,calc(100% - 20px));padding:6px!important;border-radius:26px!important;
+  background:var(--surface2);border:1px solid var(--line);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
+  box-shadow:0 18px 50px rgba(20,10,60,.35),0 1px 0 rgba(255,255,255,.12) inset}
+.tabs.dock .tab{flex:1 1 0;min-width:0;position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:2px;
+  padding:7px 0 6px!important;font:600 10.5px var(--f-body)!important;letter-spacing:.01em;color:var(--muted);background:transparent!important;box-shadow:none!important;
+  border-radius:20px;transition:color .3s,transform .3s}
+.tabs.dock .tab svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .4s cubic-bezier(.3,1.6,.5,1)}
+.tabs.dock .tab[aria-selected="true"]{color:#fff!important}
+.tabs.dock .tab[aria-selected="true"] svg{transform:translateY(-1px) scale(1.12)}
+.dock-ind{position:absolute;z-index:0;top:6px;bottom:6px;left:0;border-radius:20px;background:var(--grad);box-shadow:0 8px 22px rgba(124,92,255,.5);
+  transition:transform .5s cubic-bezier(.3,1.3,.4,1),width .5s cubic-bezier(.3,1.3,.4,1)}
+.tab .badge{position:absolute;top:3px;right:calc(50% - 20px);min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#ff4fd8;color:#fff;font:700 10px/16px var(--f-body);text-align:center}
+.fab{bottom:calc(env(safe-area-inset-bottom,0px) + 92px)!important;background:var(--grad)!important;color:#fff!important;border:0!important;box-shadow:0 12px 34px rgba(124,92,255,.5)!important;z-index:5}
+.mic-fab{bottom:calc(env(safe-area-inset-bottom,0px) + 92px)!important;background:radial-gradient(circle at 35% 30%,#7df3ff,#00a6d6 55%,#0a5f8a)!important;
+  box-shadow:0 12px 34px rgba(0,198,255,.45)!important;z-index:5}
+@media (prefers-reduced-motion:no-preference){.mic-fab{animation:float 4s ease-in-out infinite}}
+@keyframes float{50%{translate:0 -5px}}
+
+/* --- Sheets --- */
+.sheet-bg{background:rgba(6,4,20,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);z-index:8}
+.sheet{background:var(--sheet);border-radius:28px 28px 0 0;border:1px solid var(--line);box-shadow:0 -20px 60px rgba(20,10,60,.35)}
+.sheet::before{content:"";display:block;width:44px;height:5px;border-radius:9px;background:var(--line);margin:-6px auto 12px}
+@media (prefers-reduced-motion:no-preference){
+  .sheet-bg:not([hidden]){animation:fadein .25s ease both}
+  .sheet-bg:not([hidden])>.sheet{animation:sheetup .55s cubic-bezier(.2,1.1,.3,1) both}}
+@keyframes fadein{from{opacity:0}}
+@keyframes sheetup{from{transform:translateY(60%) rotateX(18deg);opacity:0}}
+
+/* --- Motion: views and cards fly in --- */
+@media (prefers-reduced-motion:no-preference){
+  .view-in{animation:viewin .55s cubic-bezier(.2,.9,.25,1) both;transform-origin:50% 0}
+  .enter{animation:cardin .6s cubic-bezier(.2,.9,.25,1) both;animation-delay:calc(var(--i,0) * 45ms)}}
+@keyframes viewin{from{opacity:0;transform:perspective(900px) translateY(18px) rotateX(10deg)}}
+@keyframes cardin{from{opacity:0;transform:perspective(800px) translateY(26px) rotateX(-14deg) scale(.97)}}
+
+/* --- LinkedIn view --- */
+.li-hero{border-radius:26px;padding:18px;display:flex;flex-direction:column;gap:14px;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+.li-hero::before{content:"";position:absolute;inset:-40% -20% auto auto;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(10,102,194,.55),transparent 65%);pointer-events:none}
+.li-top{display:flex;align-items:center;gap:14px;position:relative}
+.li-logo{flex:none;width:54px;height:54px;border-radius:14px;display:grid;place-items:center;font:800 28px/1 var(--f-display);color:#fff;
+  background:linear-gradient(145deg,#2f8cff,#0a66c2 60%,#064a8f);box-shadow:0 12px 26px rgba(10,102,194,.45),inset 0 2px 0 rgba(255,255,255,.35);transform:perspective(300px) rotateY(-18deg) rotateX(8deg)}
+@media (prefers-reduced-motion:no-preference){.li-logo{animation:logo3d 6s ease-in-out infinite}}
+@keyframes logo3d{50%{transform:perspective(300px) rotateY(18deg) rotateX(-6deg) translateY(-3px)}}
+.li-top h2{font:800 22px var(--f-display);letter-spacing:-.02em}
+.li-top p{margin:2px 0 0;font-size:13px;color:var(--muted)}
+.li-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;position:relative}
+.li-stats div{background:var(--field);border:1px solid var(--line);border-radius:16px;padding:10px 6px;text-align:center;display:flex;flex-direction:column;gap:2px}
+.li-stats b{font:800 22px var(--f-display);background:linear-gradient(135deg,#2f8cff,#7c5cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.li-stats span{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.li-seg{grid-template-columns:repeat(4,1fr)!important}
+.li-seg button{font-size:12.5px!important;padding:9px 2px!important}
+.li-tools{display:grid;grid-template-columns:1fr auto;gap:8px}
+.li-tools input,.li-tools select{font-size:14px;padding:10px 12px}
+.li-quick{border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--shadow)}
+.li-quick h3{margin:0;font:700 13px var(--f-body);letter-spacing:.12em;text-transform:uppercase;color:#2f8cff}
+.li-quick .chips{flex-wrap:wrap;overflow:visible}
+.li-quick a.chip{text-decoration:none;color:var(--ink)}
+a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.li-quick a.chip::after{content:" ↗";color:var(--muted)}
+.bd-item.li .acts .btn:first-child{background:linear-gradient(135deg,#2f8cff,#0a66c2);color:#fff;border-color:transparent;box-shadow:0 6px 18px rgba(10,102,194,.4)}
+.li-new{flex:none;font:700 10px var(--f-body);letter-spacing:.08em;color:#fff;background:linear-gradient(135deg,#2f8cff,#7c5cff);border-radius:999px;padding:3px 8px}
+::selection{background:rgba(124,92,255,.35)}
+@media (max-width:380px){h1{font-size:26px}.li-stats b{font-size:18px}.tabs.dock .tab{font-size:9.5px!important}}
 </style>
 </head>
 <body>
 
 <div class="wrap">
   <div class="head">
-    <div>
-      <h1>Job tracker</h1>
-      <p class="sub">Every role you save or apply to, with a tailored CV, cover letter and interview prep for each, and interview invites from your inbox.</p>
+    <div class="brand">
+      <div class="cube-wrap" aria-hidden="true"><div class="cube"><b>J</b><b>O</b><b>B</b><b>S</b><b>✦</b><b>✦</b></div></div>
+      <div style="min-width:0"><p class="hello">Hello, Sunil</p><h1>Job Hub</h1></div>
     </div>
     <button class="theme-btn" id="themeBtn" type="button" aria-label="Switch light or dark mode">🌙</button>
   </div>
@@ -223,7 +360,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 
   (function(){var K="jt-theme",r=document.documentElement,b=document.getElementById("themeBtn"),m=matchMedia("(prefers-color-scheme: dark)");
     function cur(){return r.dataset.theme||(m.matches?"dark":"light")}
     function paint(){var d=cur()==="dark";b.textContent=d?"☀️":"🌙";b.setAttribute("aria-label",d?"Switch to light mode":"Switch to dark mode");
-      var t=document.querySelector('meta[name="theme-color"]');if(t)t.content=d?"#130d14":"#fbf6f2"}
+      var t=document.querySelector('meta[name="theme-color"]');if(t)t.content=d?"#07060f":"#eef0ff"}
     try{var s=localStorage.getItem(K);if(s==="light"||s==="dark")r.dataset.theme=s}catch(e){}
     b.onclick=function(){r.dataset.theme=cur()==="dark"?"light":"dark";try{localStorage.setItem(K,r.dataset.theme)}catch(e){}paint()};
     m.addEventListener&&m.addEventListener("change",paint);paint()})();
@@ -1997,7 +2134,7 @@ ${cv.slice(0, 9000)}`;
   };
   tabBtn.onclick = () => setTab("board");
   if (location.hash === "#board") store("jt-tab", "board");
-  return { load, render, get items() { return items; } };
+  return { load, render, itemEl, fitScore, get items() { return items; } };
 })();
 // Re-draw the board's "Saved" buttons when your tracker changes.
 { const baseRenderAll = render; render = function () { baseRenderAll(); if (tab === "board") boardView.render(); }; }
@@ -2252,6 +2389,188 @@ Use an action only when he asks to open, show or go to something.`;
   return { open, close, ask, speak };
 })();
 window.jobapp && (window.jobapp.voice = voice);
+
+/* ===== LinkedIn tab (14 Dec 2026): LinkedIn postings from the board (the bot fetches them daily through Apify),
+   with "For you" matching, contract/part-time and remote views, and quick links to search LinkedIn live. ===== */
+const linkedinView = (() => {
+  let mode = "fit", q = "", days = "any";
+  try { const s = JSON.parse(localStorage.getItem("jt-li") || "{}"); mode = s.mode || mode; days = s.days || days; } catch (e) {}
+  const keep = () => { try { localStorage.setItem("jt-li", JSON.stringify({ mode, days })); } catch (e) {} };
+  const tabBtn = el("button", "tab", "LinkedIn"); tabBtn.type = "button"; tabBtn.id = "tab-linkedin"; tabBtn.setAttribute("role", "tab");
+  $("tab-board").after(tabBtn);
+  const view = el("section"); view.id = "view-linkedin"; view.hidden = true; view.style.cssText = "flex-direction:column;gap:14px";
+  $("view-board").after(view);
+  const LI = "https://www.linkedin.com/jobs/search/?";
+  const quick = [["Python developer", { keywords: "python developer" }], ["Django", { keywords: "django developer" }],
+    ["Full stack Python", { keywords: "full stack python react" }], ["FastAPI", { keywords: "fastapi" }],
+    ["Python contract", { keywords: "python developer", f_JT: "C" }], ["Part-time developer", { keywords: "software developer", f_JT: "P" }],
+    ["Remote Python", { keywords: "python developer", f_WT: "2" }], ["Sheffield", { keywords: "software developer", location: "Sheffield, England, United Kingdom", distance: "25" }]];
+  const quickUrl = p => LI + new URLSearchParams({ location: "United Kingdom", f_TPR: "r86400", ...p }).toString();
+  view.innerHTML = `
+    <div class="li-hero">
+      <div class="li-top"><div class="li-logo" aria-hidden="true">in</div>
+        <div style="min-width:0"><h2>LinkedIn jobs</h2><p id="li-sub">UK software jobs from LinkedIn, collected every day by your bot.</p></div></div>
+      <div class="li-stats" id="li-stats"></div>
+    </div>
+    <div class="bd-seg li-seg" role="group" aria-label="Which LinkedIn jobs">
+      <button type="button" data-m="fit">For you</button><button type="button" data-m="all">All</button>
+      <button type="button" data-m="flex">Contract / part-time</button><button type="button" data-m="remote">Remote</button>
+    </div>
+    <div class="li-tools">
+      <input type="search" id="li-q" placeholder="Search title, company or skill" aria-label="Search LinkedIn jobs">
+      <select id="li-days" aria-label="Posted"><option value="any">Any time</option><option value="1">24 hours</option><option value="3">3 days</option><option value="7">7 days</option></select>
+    </div>
+    <div id="li-list" style="display:flex;flex-direction:column;gap:10px"></div>
+    <div class="li-quick">
+      <h3>Search LinkedIn live</h3>
+      <p class="note" style="margin:0">Opens LinkedIn with jobs posted in the last 24 hours. Apply there yourself.</p>
+      <div class="chips">${quick.map(([l, p]) => `<a class="chip" target="_blank" rel="noopener noreferrer" href="${quickUrl(p)}">${l}</a>`).join("")}</div>
+    </div>`;
+  let shown = 20;
+  const age = r => (Date.parse(today()) - Date.parse(r.d)) / 864e5;
+  const isFlex = r => { const x = workType.ofBoard(r); return ["contract", "temp"].includes(x.w) || x.q; };
+  function render() {
+    const all = boardView.items.filter(r => r.s === "linkedin");
+    view.querySelectorAll(".li-seg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.m === mode)));
+    $("li-days").value = days;
+    const stat = (n, l) => `<div><b>${n}</b><span>${l}</span></div>`;
+    $("li-stats").innerHTML = stat(all.length, "Jobs") + stat(all.filter(r => age(r) <= 1).length, "New today")
+      + stat(all.filter(isFlex).length, "Contract") + stat(all.filter(r => r.r).length, "Remote");
+    let rows = all.filter(r => {
+      if (days !== "any" && age(r) > +days) return false;
+      if (mode === "flex" && !isFlex(r)) return false;
+      if (mode === "remote" && !r.r) return false;
+      if (q) { const hay = `${r.t} ${r.c} ${r.l} ${r.x || ""}`.toLowerCase(); if (!q.toLowerCase().split(/\s+/).every(w => hay.includes(w))) return false; }
+      return true;
+    });
+    let fits = null;
+    if (mode === "fit") { fits = new Map(); rows = rows.filter(r => { const f = boardView.fitScore(r); if (f) fits.set(r, f); return f; }).sort((a, b) => fits.get(b).sc - fits.get(a).sc); }
+    else rows.sort((a, b) => (b.d > a.d ? 1 : b.d < a.d ? -1 : 0));
+    const list = $("li-list"); list.replaceChildren();
+    if (!all.length) {
+      list.append(el("div", "empty", jobapp.gh.ready()
+        ? "No LinkedIn jobs on your board yet. Your bot fetches them once a day (first run after 6am) with your Apify token. Meanwhile, use Search LinkedIn live below."
+        : "Add your GitHub token in My CV › App connections to load your jobs."));
+      return;
+    }
+    if (!rows.length) { list.append(el("div", "empty", mode === "fit" ? "No strong Python or full stack matches here. Try All." : "No LinkedIn jobs match this view.")); return; }
+    rows.slice(0, shown).forEach(r => {
+      const it = boardView.itemEl(r, fits && fits.get(r)); it.classList.add("li");
+      const open = it.querySelector(".acts a.btn"); if (open) open.textContent = "Apply on LinkedIn";
+      if (age(r) <= 1) it.querySelector(".top").append(el("span", "li-new", "NEW"));
+      list.append(it);
+    });
+    if (rows.length > shown) { const b = el("button", "btn", `Show ${Math.min(20, rows.length - shown)} more`); b.type = "button"; b.onclick = () => { shown += 20; render(); }; list.append(b); }
+  }
+  view.querySelectorAll(".li-seg button").forEach(b => b.onclick = () => { mode = b.dataset.m; shown = 20; keep(); render(); });
+  let t = null;
+  $("li-q").oninput = e => { clearTimeout(t); t = setTimeout(() => { q = e.target.value.trim(); shown = 20; render(); }, 250); };
+  $("li-days").onchange = e => { days = e.target.value; keep(); render(); };
+  const prevSetTab = setTab;
+  setTab = function (k) {
+    if (k !== "linkedin") { view.hidden = true; tabBtn.setAttribute("aria-selected", "false"); return prevSetTab(k); }
+    prevSetTab("jobs");  // let the other tabs tidy up, then take over
+    tab = "linkedin"; store("jt-tab", "linkedin");
+    for (const x of ["jobs", "inbox", "week", "cv", "board"]) { $("tab-" + x).setAttribute("aria-selected", "false"); $("view-" + x).hidden = true; }
+    tabBtn.setAttribute("aria-selected", "true"); view.hidden = false; view.style.display = "flex"; $("addBtn").hidden = true;
+    render(); Promise.resolve(boardView.load(false)).then(() => { if (tab === "linkedin") render(); });
+  };
+  tabBtn.onclick = () => setTab("linkedin");
+  if (location.hash === "#linkedin") store("jt-tab", "linkedin");
+  return { render };
+})();
+{ const baseRender2 = render; render = function () { baseRender2(); if (tab === "linkedin") linkedinView.render(); }; }
+
+/* ===== Nebula motion layer: 3D scene, bottom dock, tilt cards, view and card animations ===== */
+(() => {
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  // 3D scene
+  const scene = el("div"); scene.id = "scene"; scene.setAttribute("aria-hidden", "true");
+  scene.innerHTML = `<div class="stars"></div><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
+    <div class="gem"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="gem g2"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="floor"></div>`;
+  document.body.prepend(scene);
+  let px = 0, py = 0, raf = 0;
+  const par = (x, y) => { px = x; py = y; if (!raf) raf = requestAnimationFrame(() => { raf = 0; scene.style.setProperty("--px", px.toFixed(3)); scene.style.setProperty("--py", py.toFixed(3)); }); };
+  addEventListener("pointermove", e => { if (!still.matches && e.pointerType === "mouse") par(e.clientX / innerWidth - .5, e.clientY / innerHeight - .5); }, { passive: true });
+  addEventListener("deviceorientation", e => { if (!still.matches && e.gamma != null) par(Math.max(-1, Math.min(1, e.gamma / 30)) / 2, Math.max(-1, Math.min(1, (e.beta - 45) / 30)) / 2); }, { passive: true });
+
+  // Bottom dock with icons and a sliding highlight
+  const ICONS = {
+    jobs: '<path d="M4 8h16v11H4z"/><path d="M9 8V5h6v3"/><path d="M4 13h16"/>',
+    board: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+    linkedin: '<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8 10.5V16M8 7.6v.1M11.5 16v-5.5M11.5 13c0-1.6 1-2.6 2.4-2.6s2.1 1 2.1 2.6V16"/>',
+    inbox: '<path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/>',
+    week: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+    cv: '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>' };
+  const NAMES = { jobs: "Jobs", board: "Board", linkedin: "LinkedIn", inbox: "Inbox", week: "Week", cv: "My CV" };
+  const tabs = document.querySelector(".tabs"); tabs.classList.add("dock");
+  document.body.append(tabs);
+  const ind = el("span", "dock-ind"); ind.setAttribute("aria-hidden", "true"); tabs.prepend(ind);
+  for (const k of Object.keys(ICONS)) { const b = $("tab-" + k); if (b) b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg><span>${NAMES[k]}</span>`; }
+  const placeInd = () => { const s = tabs.querySelector('.tab[aria-selected="true"]'); if (!s) { ind.style.width = "0"; return; }
+    ind.style.width = s.offsetWidth + "px"; ind.style.transform = `translateX(${s.offsetLeft}px)`; };
+  addEventListener("resize", placeInd);
+
+  // Greeting in the header
+  const hello = document.querySelector(".hello");
+  if (hello) { const h = new Date().getHours(); hello.textContent = (h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening") + ", Sunil"; }
+
+  // Views fly in when you switch tabs
+  const prevSetTab = setTab;
+  setTab = function (k) {
+    const r = prevSetTab(k);
+    const v = $("view-" + k);
+    if (v && !still.matches) { v.classList.remove("view-in"); void v.offsetWidth; v.classList.add("view-in"); }
+    requestAnimationFrame(placeInd);
+    if (!still.matches) scrollTo({ top: 0, behavior: "smooth" });
+    return r;
+  };
+
+  // Cards rise in (only ones you haven't seen yet, so re-draws don't flicker)
+  const CARD = ".card,.bd-item,.invite,.stage,.bd-group,.li-stats>div";
+  const seen = new Set();
+  const keyOf = n => (n.className + "|" + (n.textContent || "").slice(0, 90));
+  const mo = new MutationObserver(muts => {
+    if (still.matches) return;
+    let i = 0;
+    for (const m of muts) for (const n of m.addedNodes) {
+      if (n.nodeType !== 1) continue;
+      const nodes = n.matches(CARD) ? [n] : [...n.querySelectorAll(CARD)];
+      for (const c of nodes) { const k = keyOf(c); if (seen.has(k)) continue; seen.add(k);
+        if (i < 14) { c.style.setProperty("--i", i++); c.classList.add("enter"); c.addEventListener("animationend", () => c.classList.remove("enter"), { once: true }); } }
+    }
+  });
+  mo.observe(document.querySelector(".wrap"), { childList: true, subtree: true });
+
+  // 3D tilt with a light glare that follows your finger or mouse
+  const TILT = ".card,.bd-item,.invite,.li-hero";
+  let cur = null;
+  const reset = c => { c.style.transform = ""; c.classList.remove("tilt-on"); };
+  const tilt = (c, x, y) => {
+    const r = c.getBoundingClientRect(); const fx = (x - r.left) / r.width, fy = (y - r.top) / r.height;
+    const max = c.classList.contains("li-hero") ? 6 : 8;
+    c.style.transform = `perspective(900px) rotateX(${((.5 - fy) * max).toFixed(2)}deg) rotateY(${((fx - .5) * max).toFixed(2)}deg) translateZ(6px)`;
+    c.style.setProperty("--gx", (fx * 100).toFixed(1) + "%"); c.style.setProperty("--gy", (fy * 100).toFixed(1) + "%"); c.classList.add("tilt-on");
+  };
+  document.addEventListener("pointermove", e => {
+    if (still.matches || (e.pointerType !== "mouse" && !e.isPrimary)) return;
+    if (e.pointerType !== "mouse" && !cur) return;  // on touch, only while pressing
+    const c = e.target.closest && e.target.closest(TILT);
+    if (cur && cur !== c) reset(cur);
+    cur = c; if (c) tilt(c, e.clientX, e.clientY);
+  }, { passive: true });
+  document.addEventListener("pointerdown", e => { if (still.matches) return; const c = e.target.closest && e.target.closest(TILT); if (c) { cur = c; tilt(c, e.clientX, e.clientY); } }, { passive: true });
+  const end = e => { if (cur && e.pointerType !== "mouse") { reset(cur); cur = null; } };
+  document.addEventListener("pointerup", end, { passive: true }); document.addEventListener("pointercancel", end, { passive: true });
+  document.addEventListener("pointerleave", () => { if (cur) { reset(cur); cur = null; } });
+  document.addEventListener("scroll", () => { if (cur) { reset(cur); cur = null; } }, { passive: true });
+
+  requestAnimationFrame(placeInd);
+  document.fonts && document.fonts.ready.then(placeInd);
+  addEventListener("load", placeInd); setTimeout(placeInd, 800);
+  if (window.ResizeObserver) { const ro = new ResizeObserver(() => placeInd()); tabs.querySelectorAll(".tab").forEach(t => ro.observe(t)); }
+  new MutationObserver(placeInd).observe(tabs, { attributes: true, subtree: true, attributeFilter: ["aria-selected"] });
+})();
 
 /* --- start --- */
 const f0=load("jt-filter");if(f0)filter=f0;
