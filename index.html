@@ -2010,7 +2010,7 @@ const boardView = (() => {
     const add = (label, val, cls) => { const s = el("span", "bd-fact" + (cls ? " " + cls : "")); s.append(el("i", null, label), el("b", null, val)); row.append(s); };
     if (r.e) add("Experience", r.e);
     if (r.sn) add("Level", r.sn);
-    if (r.wm) add("Work", r.wm);
+    if (r.wm) add("Work", r.wm.replace(/\b1 days\b/, "1 day"));
     if (r.sp === "yes") add("Visa", "Sponsors", "good"); else if (r.sp === "no") add("Visa", "No sponsorship", "warn");
     if (r.cl) add("Clearance", r.cl + " needed", "warn");
     const box = el("div", "bd-facts-wrap");
