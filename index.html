@@ -352,6 +352,22 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
 .li-chip button{border:0;background:transparent;color:var(--muted);font-size:17px;line-height:1;padding:6px 10px 6px 6px;cursor:pointer}
 @media (prefers-reduced-motion:no-preference){.li-chip:active{transform:scale(.95)}}
 ::selection{background:rgba(124,92,255,.35)}
+/* --- Key facts on job cards --- */
+.bd-facts-wrap{display:flex;flex-direction:column;gap:8px;margin:4px 0 2px}
+.bd-facts{display:flex;flex-wrap:wrap;gap:6px}
+.bd-fact{display:inline-flex;align-items:baseline;gap:6px;padding:5px 10px;border-radius:12px;background:var(--field);border:1px solid var(--line);font-size:13px;line-height:1.2}
+.bd-fact i{font-style:normal;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.bd-fact b{font-weight:700;color:var(--ink)}
+.bd-fact.good{border-color:color-mix(in srgb,var(--now) 45%,transparent);background:color-mix(in srgb,var(--now) 12%,transparent)}
+.bd-fact.good b{color:var(--now)}
+.bd-fact.warn{border-color:rgba(244,114,94,.45);background:rgba(244,114,94,.1)}
+.bd-fact.warn b{color:#e2533f}
+:root[data-theme="dark"] .bd-fact.warn b{color:#ff8a78}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .bd-fact.warn b{color:#ff8a78}}
+.bd-skills{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+.bd-sk-h{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-right:2px}
+.bd-sk{padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid var(--line);color:var(--ink);background:transparent}
+.bd-sk.mine{border-color:transparent;color:#fff;background:var(--grad);box-shadow:0 4px 12px rgba(124,92,255,.3)}
 @media (max-width:380px){h1{font-size:26px}.li-stats b{font-size:18px}.tabs.dock .tab{font-size:9.5px!important}}
 /* --- Desktop: side menu and full-width grids --- */
 @media (min-width:1100px){
@@ -1987,6 +2003,26 @@ const boardView = (() => {
     return true;
   }
 
+  // Key facts the bot read from the advert: experience, level, office/remote, visa sponsorship, clearance, skills.
+  const MY_SKILLS = /^(Python|Django|FastAPI|Flask|React|TypeScript|JavaScript|REST APIs|PostgreSQL|SQL|MySQL|Docker|AWS|Celery|Redis|Git|HTML\/CSS|Next\.js|Node\.js|LLMs \/ AI|Linux|pytest|Microservices|GraphQL|CI\/CD|Tailwind)$/;
+  function factsEl(r) {
+    const row = el("div", "bd-facts");
+    const add = (label, val, cls) => { const s = el("span", "bd-fact" + (cls ? " " + cls : "")); s.append(el("i", null, label), el("b", null, val)); row.append(s); };
+    if (r.e) add("Experience", r.e);
+    if (r.sn) add("Level", r.sn);
+    if (r.wm) add("Work", r.wm);
+    if (r.sp === "yes") add("Visa", "Sponsors", "good"); else if (r.sp === "no") add("Visa", "No sponsorship", "warn");
+    if (r.cl) add("Clearance", r.cl + " needed", "warn");
+    const box = el("div", "bd-facts-wrap");
+    if (row.children.length) box.append(row);
+    if (r.sk && r.sk.length) {
+      const sk = el("div", "bd-skills"); sk.append(el("span", "bd-sk-h", "Skills"));
+      for (const n of r.sk) sk.append(el("span", "bd-sk" + (MY_SKILLS.test(n) ? " mine" : ""), n));
+      box.append(sk);
+    }
+    return box.children.length ? box : null;
+  }
+
   function itemEl(r, fit) {
     const it = el("div", "bd-item");
     const top = el("div", "top"); top.append(el("span", "role", r.t));
@@ -1998,8 +2034,10 @@ const boardView = (() => {
     meta.append(el("span", null, ago(r.d)), el("span", "bd-src", SOURCES[r.s] || r.s));
     if (r.m >= 35) meta.append(el("span", null, `CV match ${r.m}`));
     it.append(meta);
+    const facts = factsEl(r); if (facts) it.append(facts);
     if (fit && fit.why.length) it.append(el("span", "bd-why", "Matches your " + fit.why.join(", ")));
-    if (r.x) it.append(el("span", "note", r.x.length > 200 ? r.x.slice(0, 200).trimEnd() + "…" : r.x));
+    const cut = facts ? 140 : 200;
+    if (r.x) it.append(el("span", "note", r.x.length > cut ? r.x.slice(0, cut).trimEnd() + "…" : r.x));
     const acts = el("div", "acts");
     if (r.u) { const a = el("a", "btn sm", "Open"); a.href = r.u; a.target = "_blank"; a.rel = "noopener noreferrer"; acts.append(a); }
     const have = inTracker(r);
