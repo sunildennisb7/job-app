@@ -290,7 +290,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 
 .tabs.dock .tab svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .4s cubic-bezier(.3,1.6,.5,1)}
 .tabs.dock .tab[aria-selected="true"]{color:#fff!important}
 .tabs.dock .tab[aria-selected="true"] svg{transform:translateY(-1px) scale(1.12)}
-.dock-ind{position:absolute;z-index:0;top:6px;bottom:6px;left:0;border-radius:20px;background:var(--grad);box-shadow:0 8px 22px rgba(124,92,255,.5);
+.dock-ind{position:absolute;z-index:0;top:0;left:0;border-radius:20px;background:var(--grad);box-shadow:0 8px 22px rgba(124,92,255,.5);
   transition:transform .5s cubic-bezier(.3,1.3,.4,1),width .5s cubic-bezier(.3,1.3,.4,1)}
 .tab .badge{position:absolute;top:3px;right:calc(50% - 20px);min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#ff4fd8;color:#fff;font:700 10px/16px var(--f-body);text-align:center}
 .fab{bottom:calc(env(safe-area-inset-bottom,0px) + 92px)!important;background:var(--grad)!important;color:#fff!important;border:0!important;box-shadow:0 12px 34px rgba(124,92,255,.5)!important;z-index:5}
@@ -353,6 +353,61 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
 @media (prefers-reduced-motion:no-preference){.li-chip:active{transform:scale(.95)}}
 ::selection{background:rgba(124,92,255,.35)}
 @media (max-width:380px){h1{font-size:26px}.li-stats b{font-size:18px}.tabs.dock .tab{font-size:9.5px!important}}
+/* --- Desktop: side menu and full-width grids --- */
+@media (min-width:1100px){
+  .wrap{max-width:1680px!important;margin:0 auto!important;padding:28px 48px 64px 276px!important}
+  .tabs.dock{left:24px!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;width:212px!important;
+    flex-direction:column!important;gap:4px;padding:10px!important;border-radius:28px!important}
+  .tabs.dock::before{content:"Menu";display:block;padding:6px 14px 8px;font:700 11px var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .tabs.dock .tab{flex:0 0 auto!important;flex-direction:row!important;justify-content:flex-start;gap:12px!important;padding:13px 16px!important;
+    font:600 15px var(--f-body)!important;border-radius:18px}
+  .tabs.dock .tab:hover{color:var(--ink);background:var(--field)!important}
+  .tabs.dock .tab[aria-selected="true"]:hover{background:transparent!important}
+  .tabs.dock .tab svg{width:22px;height:22px;flex:none}
+  .tabs.dock .tab[aria-selected="true"] svg{transform:scale(1.12)}
+  .tab .badge{top:50%;right:14px;transform:translateY(-50%)}
+  .dock-ind{border-radius:18px}
+  .mic-fab{left:auto!important;right:40px!important;bottom:96px!important}
+  .fab{position:fixed!important;left:auto!important;bottom:28px!important;right:32px!important}
+  .head{padding-top:4px}
+  h1{font-size:40px}
+  /* job cards side by side */
+  #list,#inboxList,#li-list,#bd-list>.bd-items{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:16px!important;align-items:stretch}
+  #list>.empty,#inboxList>.empty,#li-list>.empty,#li-list>p{grid-column:1/-1}
+  #bd-list{display:grid!important;width:100%;grid-template-columns:repeat(auto-fill,minmax(480px,1fr));gap:16px;align-items:start}
+  #bd-list>.bd-fit-h,#bd-list>.bd-items,#bd-list>p,#bd-list>.empty{grid-column:1/-1}
+  .bd-item{height:100%;box-sizing:border-box}
+  .bd-group .bd-item{height:auto}
+  /* filters in one row */
+  .bd-filters{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px!important}
+  #view-board .bd-filters #bd-q{grid-column:span 2}
+  #view-board .bd-filters label.full{grid-column:auto}
+  #view-board>*{width:100%;box-sizing:border-box}
+  .bd-seg{max-width:640px}
+  .li-seg{max-width:760px}
+  .li-tools{max-width:none}
+  .li-stats{grid-template-columns:repeat(4,1fr)}
+  .li-hero{padding:28px 32px!important}
+  /* Jobs tab: link panel and pipeline side by side */
+  #view-jobs:not([hidden]){display:grid!important;width:100%;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+  #view-jobs>*{grid-column:1/-1;margin:0!important;min-width:0}
+  #view-jobs>#qaPanel{grid-column:1;grid-row:2}
+  #view-jobs>#pipe{grid-column:2;grid-row:2;align-self:stretch;grid-template-columns:repeat(3,minmax(0,1fr));align-content:stretch}
+  #view-jobs>#pipe .stage{display:flex;flex-direction:column;justify-content:center}
+  /* LinkedIn tab: saved searches beside the list */
+  #view-linkedin:not([hidden]){display:grid!important;width:100%;grid-template-columns:minmax(0,1fr) 340px;gap:16px 20px;align-items:start}
+  #view-linkedin>*{grid-column:1;margin:0!important;min-width:0;width:auto!important}
+  #view-linkedin>.li-quick{grid-column:2;grid-row:1 / span 4;position:sticky;top:24px}
+  #view-linkedin #li-list{grid-template-columns:repeat(auto-fill,minmax(360px,1fr))}
+  #view-cv:not([hidden]){display:grid!important;width:100%;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px;align-items:start}
+  #view-cv>*{margin:0!important}
+  .sheet{max-width:860px!important}
+}
+@media (min-width:1700px){.wrap{padding-left:300px!important}}
+@media (min-width:760px) and (max-width:1099px){.wrap{max-width:980px!important}
+  #list,#li-list,#bd-list>.bd-items{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px!important}
+  #list>.empty,#li-list>p{grid-column:1/-1}
+  .bd-item{height:100%;box-sizing:border-box}.bd-group .bd-item{height:auto}}
 </style>
 </head>
 <body>
@@ -2552,7 +2607,7 @@ const linkedinView = (() => {
   const ind = el("span", "dock-ind"); ind.setAttribute("aria-hidden", "true"); tabs.prepend(ind);
   for (const k of Object.keys(ICONS)) { const b = $("tab-" + k); if (b) b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg><span>${NAMES[k]}</span>`; }
   const placeInd = () => { const s = tabs.querySelector('.tab[aria-selected="true"]'); if (!s) { ind.style.width = "0"; return; }
-    ind.style.width = s.offsetWidth + "px"; ind.style.transform = `translateX(${s.offsetLeft}px)`; };
+    ind.style.width = s.offsetWidth + "px"; ind.style.height = s.offsetHeight + "px"; ind.style.transform = `translate(${s.offsetLeft}px,${s.offsetTop}px)`; };
   addEventListener("resize", placeInd);
 
   // Greeting in the header
@@ -2611,7 +2666,7 @@ const linkedinView = (() => {
 
   requestAnimationFrame(placeInd);
   document.fonts && document.fonts.ready.then(placeInd);
-  addEventListener("load", placeInd); setTimeout(placeInd, 800);
+  addEventListener("load", placeInd); addEventListener("resize", placeInd); setTimeout(placeInd, 800);
   if (window.ResizeObserver) { const ro = new ResizeObserver(() => placeInd()); tabs.querySelectorAll(".tab").forEach(t => ro.observe(t)); }
   new MutationObserver(placeInd).observe(tabs, { attributes: true, subtree: true, attributeFilter: ["aria-selected"] });
 })();
